@@ -29,9 +29,9 @@
     font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Helvetica Neue", Arial, sans-serif;
     -webkit-text-size-adjust: 100%; overscroll-behavior: none; }
   .app { min-height: 100%; display: flex; flex-direction: column;
-    padding: calc(env(safe-area-inset-top) + 18px) 20px calc(env(safe-area-inset-bottom) + 20px); max-width: 520px; margin: 0 auto; }
+    padding: calc(max(env(safe-area-inset-top), 20px) + 30px) 20px calc(env(safe-area-inset-bottom) + 20px); max-width: 520px; margin: 0 auto; }
 
-  .top { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 22px; }
+  .top { display: flex; justify-content: flex-end; align-items: flex-start; margin-bottom: 22px; }
   .brand { font-size: 15px; font-weight: 600; color: var(--muted); letter-spacing: .02em; }
   .today { text-align: right; }
   .today .label { font-size: 12px; color: var(--muted); text-transform: uppercase; letter-spacing: .08em; }
@@ -75,9 +75,8 @@
 <body>
 <div class="app">
   <div class="top">
-    <div class="brand">Carreras</div>
     <div class="today">
-      <div class="label">Hoy · bruto</div>
+      <div class="label">Hoy</div>
       <div class="amount" id="today">0,00 €</div>
     </div>
   </div>
@@ -107,7 +106,7 @@
   <div class="spacer"></div>
   <div class="msg" id="msg"></div>
   <button class="save" id="save" type="button">Guardar</button>
-  <div class="foot">v1</div>
+  <div class="foot">v3</div>
 </div>
 
 <script>
