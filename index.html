@@ -1,0 +1,222 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#12151A">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Carreras">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-180.png">
+<title>Carreras</title>
+<style>
+  :root {
+    --bg: #12151A;
+    --card: #1B2028;
+    --line: #2A303B;
+    --text: #F2F4F7;
+    --muted: #8D95A3;
+    --amber: #F5B82E;
+    --amber-dark: #1A1405;
+    --green: #3DD68C;
+    --red: #FF6B6B;
+  }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body { margin: 0; height: 100%; background: var(--bg); color: var(--text);
+    font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Helvetica Neue", Arial, sans-serif;
+    -webkit-text-size-adjust: 100%; overscroll-behavior: none; }
+  .app { min-height: 100%; display: flex; flex-direction: column;
+    padding: calc(env(safe-area-inset-top) + 18px) 20px calc(env(safe-area-inset-bottom) + 20px); max-width: 520px; margin: 0 auto; }
+
+  .top { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 22px; }
+  .brand { font-size: 15px; font-weight: 600; color: var(--muted); letter-spacing: .02em; }
+  .today { text-align: right; }
+  .today .label { font-size: 12px; color: var(--muted); text-transform: uppercase; letter-spacing: .08em; }
+  .today .amount { font-size: 30px; font-weight: 800; color: var(--amber); font-variant-numeric: tabular-nums; line-height: 1.1; }
+
+  .field { margin-bottom: 18px; }
+  .field > .name { display: block; font-size: 13px; font-weight: 600; color: var(--muted);
+    text-transform: uppercase; letter-spacing: .08em; margin-bottom: 8px; }
+  .inputwrap { position: relative; background: var(--card); border: 2px solid var(--line); border-radius: 18px; }
+  .inputwrap:focus-within { border-color: var(--amber); }
+  .inputwrap input { width: 100%; background: transparent; border: 0; outline: 0; color: var(--text);
+    font: inherit; font-weight: 700; font-variant-numeric: tabular-nums; padding: 0 56px 0 18px; }
+  .inputwrap .eur { position: absolute; right: 18px; top: 50%; transform: translateY(-50%); color: var(--muted); font-size: 22px; font-weight: 600; }
+  .big input { font-size: 44px; height: 88px; }
+  .mid input { font-size: 32px; height: 70px; }
+  .inputwrap input::placeholder { color: #4B5361; }
+
+  .seg { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .seg button { height: 64px; border-radius: 18px; border: 2px solid var(--line); background: var(--card);
+    color: var(--muted); font: inherit; font-size: 24px; font-weight: 800; letter-spacing: .04em; }
+  .seg button.on[data-v="SI"] { background: var(--amber); border-color: var(--amber); color: var(--amber-dark); }
+  .seg button.on[data-v="NO"] { background: #2B323E; border-color: #3A4352; color: var(--text); }
+
+  .realrow { display: flex; align-items: center; justify-content: space-between; margin-top: 10px; min-height: 30px; }
+  .tip { font-size: 15px; color: var(--muted); }
+  .tip b { color: var(--text); font-variant-numeric: tabular-nums; }
+  .chip { border: 1.5px solid var(--line); background: transparent; color: var(--amber); font: inherit; font-size: 14px;
+    font-weight: 700; padding: 7px 12px; border-radius: 999px; }
+
+  .spacer { flex: 1; min-height: 8px; }
+  .msg { min-height: 24px; margin-bottom: 10px; text-align: center; font-size: 15px; font-weight: 600; }
+  .msg.ok { color: var(--green); } .msg.err { color: var(--red); } .msg.warn { color: var(--amber); }
+  .save { width: 100%; height: 74px; border: 0; border-radius: 22px; background: var(--amber); color: var(--amber-dark);
+    font: inherit; font-size: 24px; font-weight: 800; letter-spacing: .02em; }
+  .save:active { transform: scale(.985); }
+  .save[disabled] { opacity: .55; }
+  .save.done { background: var(--green); }
+  .foot { text-align: center; margin-top: 12px; font-size: 11px; color: #4B5361; }
+</style>
+</head>
+<body>
+<div class="app">
+  <div class="top">
+    <div class="brand">Carreras</div>
+    <div class="today">
+      <div class="label">Hoy · bruto</div>
+      <div class="amount" id="today">0,00 €</div>
+    </div>
+  </div>
+
+  <div class="field big">
+    <label class="name" for="importe">Importe</label>
+    <div class="inputwrap"><input id="importe" type="text" inputmode="decimal" autocomplete="off" autocorrect="off" placeholder="0,00" enterkeyhint="next"><span class="eur">€</span></div>
+  </div>
+
+  <div class="field">
+    <span class="name">Tarjeta</span>
+    <div class="seg" id="tarjeta">
+      <button type="button" data-v="SI">SÍ</button>
+      <button type="button" data-v="NO" class="on">NO</button>
+    </div>
+  </div>
+
+  <div class="field mid">
+    <label class="name" for="real">Real (sin propina)</label>
+    <div class="inputwrap"><input id="real" type="text" inputmode="decimal" autocomplete="off" autocorrect="off" placeholder="0,00" enterkeyhint="done"><span class="eur">€</span></div>
+    <div class="realrow">
+      <div class="tip" id="tip"></div>
+      <button type="button" class="chip" id="sinprop">Sin propina</button>
+    </div>
+  </div>
+
+  <div class="spacer"></div>
+  <div class="msg" id="msg"></div>
+  <button class="save" id="save" type="button">Guardar</button>
+  <div class="foot">v1</div>
+</div>
+
+<script>
+(function () {
+  // Dirección donde el formulario de Google recibe las carreras (solo permite enviar).
+  var FORM_URL = 'https://docs.google.com/forms/d/e/1FAIpQLSdp2D323CTCZkB6xcGcV6PE2Sz_rSw6-bGvCCHE0KWv6uoH0g/formResponse';
+  var ENTRY_IMPORTE = 'entry.1581506140';
+  var ENTRY_TARJETA = 'entry.228216659';
+  var ENTRY_REAL    = 'entry.302613531';
+  var RESET_HOUR = 4;          // el total de "hoy" se reinicia a las 4:00
+  var TIMEOUT_MS = 15000;
+
+  var $ = function (id) { return document.getElementById(id); };
+  var importe = $('importe'), real = $('real'), save = $('save'), msg = $('msg');
+  var tarjeta = 'NO', sending = false;
+
+  var fmt = new Intl.NumberFormat('es-ES', { style: 'currency', currency: 'EUR' });
+
+  function parse(s) {
+    s = String(s || '').trim().replace(/\s/g, '').replace('€', '');
+    if (!/^\d+([.,]\d{1,2})?$/.test(s)) return null;
+    return parseFloat(s.replace(',', '.'));
+  }
+  function toText(n) { return String(n).replace('.', ','); } // coma decimal para la hoja en español
+
+  // ---- total de hoy (solo lo registrado desde este móvil con esta app) ----
+  function dayKey(ms) {
+    var d = new Date(ms - RESET_HOUR * 3600 * 1000);
+    return d.getFullYear() + '-' + (d.getMonth() + 1) + '-' + d.getDate();
+  }
+  function load() { try { return JSON.parse(localStorage.getItem('rides') || '[]'); } catch (e) { return []; } }
+  function store(list) { try { localStorage.setItem('rides', JSON.stringify(list)); } catch (e) {} }
+  function renderToday() {
+    var k = dayKey(Date.now()), sum = 0;
+    load().forEach(function (r) { if (dayKey(r.t) === k) sum += r.i; });
+    $('today').textContent = fmt.format(sum);
+  }
+  function addRide(i) {
+    var cut = Date.now() - 4 * 24 * 3600 * 1000;
+    var list = load().filter(function (r) { return r.t > cut; });
+    list.push({ t: Date.now(), i: i });
+    store(list);
+    renderToday();
+  }
+
+  // ---- interfaz ----
+  function say(text, cls) { msg.textContent = text || ''; msg.className = 'msg ' + (cls || ''); }
+  function updateTip() {
+    var a = parse(importe.value), b = parse(real.value);
+    $('tip').innerHTML = (a !== null && b !== null && b <= a) ? 'Propina: <b>' + fmt.format(a - b) + '</b>' : '';
+  }
+  document.querySelectorAll('#tarjeta button').forEach(function (b) {
+    b.addEventListener('click', function () {
+      tarjeta = b.getAttribute('data-v');
+      document.querySelectorAll('#tarjeta button').forEach(function (x) { x.classList.toggle('on', x === b); });
+    });
+  });
+  $('sinprop').addEventListener('click', function () { real.value = importe.value; updateTip(); say(''); });
+  importe.addEventListener('input', function () { updateTip(); say(''); });
+  real.addEventListener('input', function () { updateTip(); say(''); });
+  importe.addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); real.focus(); } });
+  real.addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); real.blur(); } });
+
+  function resetForm() {
+    importe.value = ''; real.value = ''; tarjeta = 'NO';
+    document.querySelectorAll('#tarjeta button').forEach(function (x) { x.classList.toggle('on', x.getAttribute('data-v') === 'NO'); });
+    updateTip();
+  }
+
+  // ---- envío ----
+  function send(a, b) {
+    var body = new URLSearchParams();
+    body.append(ENTRY_IMPORTE, toText(a));
+    body.append(ENTRY_TARJETA, tarjeta);
+    body.append(ENTRY_REAL, toText(b));
+    var ctrl = typeof AbortController !== 'undefined' ? new AbortController() : null;
+    var timer = ctrl ? setTimeout(function () { ctrl.abort(); }, TIMEOUT_MS) : null;
+    return fetch(FORM_URL, { method: 'POST', mode: 'no-cors', body: body, signal: ctrl ? ctrl.signal : undefined })
+      .then(function () { if (timer) clearTimeout(timer); }, function (e) { if (timer) clearTimeout(timer); throw e; });
+  }
+
+  save.addEventListener('click', function () {
+    if (sending) return;
+    var a = parse(importe.value), b = parse(real.value);
+    if (a === null || a <= 0) { say('Escribe el importe', 'err'); importe.focus(); return; }
+    if (b === null) { say('Escribe el real (o pulsa “Sin propina”)', 'err'); real.focus(); return; }
+    if (b > a) { say('El real no puede ser mayor que el importe', 'err'); real.focus(); return; }
+
+    sending = true; save.disabled = true; save.textContent = 'Enviando…'; say('');
+    send(a, b).then(function () {
+      addRide(a);
+      resetForm();
+      save.classList.add('done'); save.textContent = 'Guardada ✓';
+      say('Lista para la siguiente', 'ok');
+      importe.focus();   // en iPhone, a veces hace falta tocar el primer campo
+      setTimeout(function () { save.classList.remove('done'); save.textContent = 'Guardar'; say(''); }, 2200);
+    }).catch(function (e) {
+      var dudosa = e && e.name === 'AbortError';
+      say(dudosa ? 'No sé si se envió. Mira en la hoja antes de repetir' : 'Sin conexión: NO se ha enviado', dudosa ? 'warn' : 'err');
+      save.textContent = 'Guardar';
+    }).then(function () { sending = false; save.disabled = false; });
+  });
+
+  document.addEventListener('visibilitychange', function () { if (!document.hidden) renderToday(); });
+  setInterval(renderToday, 60000);
+  renderToday(); updateTip();
+
+  if ('serviceWorker' in navigator) { navigator.serviceWorker.register('sw.js').catch(function () {}); }
+})();
+</script>
+</body>
+</html>
