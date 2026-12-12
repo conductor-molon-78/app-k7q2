@@ -4,89 +4,114 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
 <meta name="robots" content="noindex, nofollow">
-<meta name="theme-color" content="#12151A">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#FFFFFF" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#12151A" media="(prefers-color-scheme: dark)">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="Carreras">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icon-180.png">
 <title>Carreras</title>
 <style>
   :root {
-    --bg: #12151A;
-    --card: #1B2028;
-    --line: #2A303B;
-    --text: #F2F4F7;
-    --muted: #8D95A3;
-    --amber: #F5B82E;
-    --amber-dark: #1A1405;
-    --green: #3DD68C;
-    --red: #FF6B6B;
+    --bg: #12151A; --card: #1B2028; --line: #2A303B; --text: #F2F4F7; --muted: #8D95A3;
+    --amber: #F5B82E; --amber-text: #F5B82E; --amber-dark: #1A1405; --green: #3DD68C; --red: #FF6B6B;
+    --no-bg: #2B323E; --no-line: #3A4352; --placeholder: #4B5361; --foot: #4B5361;
+    --sh-card: 0 2px 4px rgba(0,0,0,.35), 0 8px 18px rgba(0,0,0,.30);
+    --sh-btn: 0 3px 0 rgba(0,0,0,.35), 0 8px 16px rgba(0,0,0,.30);
+    --sh-glow: 0 8px 22px rgba(245,184,46,.30);
+    --sh-inset: inset 0 3px 6px rgba(0,0,0,.35);
+  }
+  [data-tema="blanco"] {
+    --bg: #FFFFFF; --card: #F3F4F6; --line: #E1E4EA; --text: #12151A; --muted: #6B7280;
+    --amber: #F5B82E; --amber-text: #B5730A; --amber-dark: #1A1405; --green: #1FAE6B; --red: #E5484D;
+    --no-bg: #E5E7EB; --no-line: #CDD2DA; --placeholder: #B4BAC5; --foot: #B4BAC5;
+    --sh-card: 0 1px 2px rgba(16,24,40,.10), 0 6px 16px rgba(16,24,40,.10);
+    --sh-btn: 0 2px 0 rgba(16,24,40,.10), 0 6px 14px rgba(16,24,40,.12);
+    --sh-glow: 0 8px 22px rgba(245,184,46,.45);
+    --sh-inset: inset 0 3px 6px rgba(16,24,40,.16);
+  }
+  [data-tema="suave"] {
+    --bg: #E8EAEE; --card: #F5F6F8; --line: #D3D7DE; --text: #1C2027; --muted: #667085;
+    --amber: #F0B429; --amber-text: #A46A0C; --amber-dark: #1A1405; --green: #22A06B; --red: #D64550;
+    --no-bg: #D9DCE2; --no-line: #C2C7D0; --placeholder: #A9AFBB; --foot: #A9AFBB;
+    --sh-card: 0 1px 2px rgba(16,24,40,.10), 0 6px 16px rgba(16,24,40,.12);
+    --sh-btn: 0 2px 0 rgba(16,24,40,.12), 0 6px 14px rgba(16,24,40,.14);
+    --sh-glow: 0 8px 22px rgba(240,180,41,.50);
+    --sh-inset: inset 0 3px 6px rgba(16,24,40,.18);
   }
   * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
   html, body { margin: 0; height: 100%; background: var(--bg); color: var(--text);
     font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Helvetica Neue", Arial, sans-serif;
     -webkit-text-size-adjust: 100%; overscroll-behavior: none; }
   .app { min-height: 100%; display: flex; flex-direction: column;
-    padding: calc(max(env(safe-area-inset-top), 20px) + 30px) 20px calc(env(safe-area-inset-bottom) + 20px); max-width: 520px; margin: 0 auto; }
+    padding: calc(env(safe-area-inset-top) + 20px) 20px calc(env(safe-area-inset-bottom) + 20px); max-width: 520px; margin: 0 auto; }
 
-  .top { display: flex; justify-content: flex-end; align-items: flex-start; margin-bottom: 22px; }
-  .brand { font-size: 15px; font-weight: 600; color: var(--muted); letter-spacing: .02em; }
-  .today { text-align: right; }
-  .today .label { font-size: 12px; color: var(--muted); text-transform: uppercase; letter-spacing: .08em; }
-  .today .amount { font-size: 30px; font-weight: 800; color: var(--amber); font-variant-numeric: tabular-nums; line-height: 1.1; }
+  .top { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 22px; }
+  .stat .label { font-size: 12px; color: var(--muted); text-transform: uppercase; letter-spacing: .08em; }
+  .stat .amount { font-size: 30px; font-weight: 800; color: var(--amber-text); font-variant-numeric: tabular-nums; line-height: 1.1; }
+  .stat.right { text-align: right; }
 
-  .field { margin-bottom: 18px; }
-  .field > .name { display: block; font-size: 13px; font-weight: 600; color: var(--muted);
-    text-transform: uppercase; letter-spacing: .08em; margin-bottom: 8px; }
-  .inputwrap { position: relative; background: var(--card); border: 2px solid var(--line); border-radius: 18px; }
+  .row2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 8px; }
+  .field > .name { display: block; font-size: 13px; font-weight: 600; color: var(--muted); text-transform: uppercase; letter-spacing: .08em; margin-bottom: 8px; }
+  .inputwrap { position: relative; background: var(--card); border: 2px solid transparent; border-radius: 22px; box-shadow: var(--sh-card); transition: box-shadow .15s; }
   .inputwrap:focus-within { border-color: var(--amber); }
   .inputwrap input { width: 100%; background: transparent; border: 0; outline: 0; color: var(--text);
-    font: inherit; font-weight: 700; font-variant-numeric: tabular-nums; padding: 0 56px 0 18px; }
-  .inputwrap .eur { position: absolute; right: 18px; top: 50%; transform: translateY(-50%); color: var(--muted); font-size: 22px; font-weight: 600; }
-  .big input { font-size: 44px; height: 88px; }
-  .mid input { font-size: 32px; height: 70px; }
-  .inputwrap input::placeholder { color: #4B5361; }
+    font: inherit; font-weight: 700; font-size: 32px; height: 78px; font-variant-numeric: tabular-nums; padding: 0 36px 0 16px; }
+  .inputwrap .eur { position: absolute; right: 14px; top: 50%; transform: translateY(-50%); color: var(--muted); font-size: 18px; font-weight: 600; }
+  .inputwrap input::placeholder { color: var(--placeholder); }
 
+  .center { display: flex; justify-content: center; margin: 14px 0 26px; }
+  .chip { border: 0; background: var(--card); box-shadow: var(--sh-btn); color: var(--amber-text); font: inherit; font-size: 15px;
+    font-weight: 700; padding: 9px 18px; border-radius: 999px; }
+  .chip:active { transform: translateY(2px); box-shadow: 0 0 0 rgba(0,0,0,0), 0 2px 6px rgba(16,24,40,.12); }
+
+  .block > .name { display: block; text-align: center; font-size: 13px; font-weight: 600; color: var(--muted); text-transform: uppercase; letter-spacing: .08em; margin-bottom: 8px; }
   .seg { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
-  .seg button { height: 64px; border-radius: 18px; border: 2px solid var(--line); background: var(--card);
+  .seg button { height: 64px; border-radius: 22px; border: 2px solid transparent; background: var(--card); box-shadow: var(--sh-btn); transition: transform .08s, box-shadow .08s;
     color: var(--muted); font: inherit; font-size: 24px; font-weight: 800; letter-spacing: .04em; }
-  .seg button.on[data-v="SI"] { background: var(--amber); border-color: var(--amber); color: var(--amber-dark); }
-  .seg button.on[data-v="NO"] { background: #2B323E; border-color: #3A4352; color: var(--text); }
-
-  .realrow { display: flex; align-items: center; justify-content: space-between; margin-top: 10px; min-height: 30px; }
-  .tip { font-size: 15px; color: var(--muted); }
-  .tip b { color: var(--text); font-variant-numeric: tabular-nums; }
-  .chip { border: 1.5px solid var(--line); background: transparent; color: var(--amber); font: inherit; font-size: 14px;
-    font-weight: 700; padding: 7px 12px; border-radius: 999px; }
+  .seg button:active { transform: translateY(2px); }
+  .seg button.on[data-v="SI"] { background: var(--amber); color: var(--amber-dark); box-shadow: var(--sh-btn), var(--sh-glow); }
+  .seg button.on[data-v="NO"] { background: var(--no-bg); color: var(--text); box-shadow: var(--sh-inset); }
 
   .spacer { flex: 1; min-height: 8px; }
   .msg { min-height: 24px; margin-bottom: 10px; text-align: center; font-size: 15px; font-weight: 600; }
-  .msg.ok { color: var(--green); } .msg.err { color: var(--red); } .msg.warn { color: var(--amber); }
-  .save { width: 100%; height: 74px; border: 0; border-radius: 22px; background: var(--amber); color: var(--amber-dark);
+  .msg.ok { color: var(--green); } .msg.err { color: var(--red); } .msg.warn { color: var(--amber-text); }
+  .save { width: 100%; height: 74px; border: 0; border-radius: 24px; background: var(--amber); color: var(--amber-dark); box-shadow: var(--sh-btn), var(--sh-glow); transition: transform .08s;
     font: inherit; font-size: 24px; font-weight: 800; letter-spacing: .02em; }
-  .save:active { transform: scale(.985); }
+  .save:active { transform: translateY(2px) scale(.99); }
   .save[disabled] { opacity: .55; }
-  .save.done { background: var(--green); }
-  .foot { text-align: center; margin-top: 12px; font-size: 11px; color: #4B5361; }
+  .save.done { background: var(--green); color: #fff; }
+  .foot { text-align: center; margin-top: 12px; font-size: 11px; color: var(--foot); }
+  #confeti { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 10; }
 </style>
 </head>
 <body>
+<canvas id="confeti"></canvas>
 <div class="app">
   <div class="top">
-    <div class="today">
-      <div class="label">Hoy</div>
-      <div class="amount" id="today">0,00 €</div>
+    <div class="stat"><div class="label">Última</div><div class="amount" id="last">—</div></div>
+    <div class="stat right"><div class="label">Hoy</div><div class="amount" id="today">0,00 €</div></div>
+  </div>
+
+  <div class="row2">
+    <div class="field">
+      <label class="name" for="importe">Importe</label>
+      <div class="inputwrap"><input id="importe" type="text" inputmode="decimal" autocomplete="off" autocorrect="off" placeholder="0,00"><span class="eur">€</span></div>
+    </div>
+    <div class="field">
+      <label class="name" for="real">Real</label>
+      <div class="inputwrap"><input id="real" type="text" inputmode="decimal" autocomplete="off" autocorrect="off" placeholder="0,00"><span class="eur">€</span></div>
     </div>
   </div>
 
-  <div class="field big">
-    <label class="name" for="importe">Importe</label>
-    <div class="inputwrap"><input id="importe" type="text" inputmode="decimal" autocomplete="off" autocorrect="off" placeholder="0,00" enterkeyhint="next"><span class="eur">€</span></div>
+  <div class="center">
+    <button type="button" class="chip" id="sinprop">Sin propina</button>
   </div>
 
-  <div class="field">
+  <div class="block">
     <span class="name">Tarjeta</span>
     <div class="seg" id="tarjeta">
       <button type="button" data-v="SI">SÍ</button>
@@ -94,69 +119,86 @@
     </div>
   </div>
 
-  <div class="field mid">
-    <label class="name" for="real">Real (sin propina)</label>
-    <div class="inputwrap"><input id="real" type="text" inputmode="decimal" autocomplete="off" autocorrect="off" placeholder="0,00" enterkeyhint="done"><span class="eur">€</span></div>
-    <div class="realrow">
-      <div class="tip" id="tip"></div>
-      <button type="button" class="chip" id="sinprop">Sin propina</button>
-    </div>
-  </div>
-
   <div class="spacer"></div>
   <div class="msg" id="msg"></div>
   <button class="save" id="save" type="button">Guardar</button>
-  <div class="foot">v3</div>
+  <div class="foot">v5</div>
 </div>
 
 <script>
 (function () {
-  // Dirección donde el formulario de Google recibe las carreras (solo permite enviar).
   var FORM_URL = 'https://docs.google.com/forms/d/e/1FAIpQLSdp2D323CTCZkB6xcGcV6PE2Sz_rSw6-bGvCCHE0KWv6uoH0g/formResponse';
-  var ENTRY_IMPORTE = 'entry.1581506140';
-  var ENTRY_TARJETA = 'entry.228216659';
-  var ENTRY_REAL    = 'entry.302613531';
-  var RESET_HOUR = 4;          // el total de "hoy" se reinicia a las 4:00
-  var TIMEOUT_MS = 15000;
+  var ENTRY_IMPORTE = 'entry.1581506140', ENTRY_TARJETA = 'entry.228216659', ENTRY_REAL = 'entry.302613531';
+  var RESET_HOUR = 4, TIMEOUT_MS = 15000, OBJETIVO = 300;
 
   var $ = function (id) { return document.getElementById(id); };
   var importe = $('importe'), real = $('real'), save = $('save'), msg = $('msg');
   var tarjeta = 'NO', sending = false;
-
   var fmt = new Intl.NumberFormat('es-ES', { style: 'currency', currency: 'EUR' });
+
+  // ---- aspecto claro / oscuro: sigue al iPhone ----
+  var params = new URLSearchParams(location.search);
+  var mq = window.matchMedia ? window.matchMedia('(prefers-color-scheme: light)') : null;
+  function applyTheme() {
+    var t = params.get('tema');
+    if (!t) t = (mq && mq.matches) ? 'blanco' : 'oscuro';
+    document.documentElement.setAttribute('data-tema', t);
+  }
+  applyTheme();
+  if (mq && mq.addEventListener) mq.addEventListener('change', applyTheme);
 
   function parse(s) {
     s = String(s || '').trim().replace(/\s/g, '').replace('€', '');
     if (!/^\d+([.,]\d{1,2})?$/.test(s)) return null;
     return parseFloat(s.replace(',', '.'));
   }
-  function toText(n) { return String(n).replace('.', ','); } // coma decimal para la hoja en español
+  function toText(n) { return String(n).replace('.', ','); }
 
-  // ---- total de hoy (solo lo registrado desde este móvil con esta app) ----
-  function dayKey(ms) {
-    var d = new Date(ms - RESET_HOUR * 3600 * 1000);
-    return d.getFullYear() + '-' + (d.getMonth() + 1) + '-' + d.getDate();
-  }
+  function dayKey(ms) { var d = new Date(ms - RESET_HOUR * 3600 * 1000); return d.getFullYear() + '-' + (d.getMonth() + 1) + '-' + d.getDate(); }
   function load() { try { return JSON.parse(localStorage.getItem('rides') || '[]'); } catch (e) { return []; } }
   function store(list) { try { localStorage.setItem('rides', JSON.stringify(list)); } catch (e) {} }
-  function renderToday() {
-    var k = dayKey(Date.now()), sum = 0;
-    load().forEach(function (r) { if (dayKey(r.t) === k) sum += r.i; });
-    $('today').textContent = fmt.format(sum);
+  function todayTotal() { var k = dayKey(Date.now()), s = 0; load().forEach(function (r) { if (dayKey(r.t) === k) s += r.i; }); return s; }
+  function renderToday() { $('today').textContent = fmt.format(todayTotal()); }
+  function renderLast() {
+    var v = null; try { v = localStorage.getItem('last'); } catch (e) {}
+    $('last').textContent = (v === null || v === '') ? '—' : fmt.format(parseFloat(v));
   }
   function addRide(i) {
     var cut = Date.now() - 4 * 24 * 3600 * 1000;
     var list = load().filter(function (r) { return r.t > cut; });
-    list.push({ t: Date.now(), i: i });
-    store(list);
-    renderToday();
+    list.push({ t: Date.now(), i: i }); store(list);
+    try { localStorage.setItem('last', String(i)); } catch (e) {}
+    renderToday(); renderLast();
+  }
+
+  // ---- confeti: una vez al día al llegar a OBJETIVO ----
+  function confetti() {
+    var c = $('confeti'), ctx = c.getContext('2d'), dpr = window.devicePixelRatio || 1;
+    c.width = innerWidth * dpr; c.height = innerHeight * dpr; ctx.scale(dpr, dpr);
+    var colors = ['#F5B82E', '#3DD68C', '#FF6B6B', '#5B8DEF', '#C77DFF', '#FF9F43'], P = [], i;
+    for (i = 0; i < 150; i++) P.push({ x: Math.random() * innerWidth, y: -20 - Math.random() * innerHeight * 0.5,
+      vx: (Math.random() - .5) * 2, vy: 3 + Math.random() * 4, w: 6 + Math.random() * 6, h: 8 + Math.random() * 8,
+      r: Math.random() * 6, vr: (Math.random() - .5) * .3, c: colors[i % colors.length] });
+    var start = performance.now(), DUR = 2200;
+    (function frame(now) {
+      var t = now - start; ctx.clearRect(0, 0, innerWidth, innerHeight);
+      ctx.globalAlpha = t > DUR - 500 ? Math.max(0, (DUR - t) / 500) : 1;
+      P.forEach(function (p) { p.x += p.vx; p.y += p.vy; p.r += p.vr; ctx.save(); ctx.translate(p.x, p.y); ctx.rotate(p.r); ctx.fillStyle = p.c; ctx.fillRect(-p.w / 2, -p.h / 2, p.w, p.h); ctx.restore(); });
+      if (t < DUR) requestAnimationFrame(frame); else ctx.clearRect(0, 0, innerWidth, innerHeight);
+    })(start);
+  }
+  function checkGoal() {
+    if (todayTotal() < OBJETIVO) return;
+    var k = dayKey(Date.now()), done = null; try { done = localStorage.getItem('confettiDay'); } catch (e) {}
+    if (done === k) return;
+    try { localStorage.setItem('confettiDay', k); } catch (e) {}
+    confetti();
   }
 
   // ---- interfaz ----
   function say(text, cls) { msg.textContent = text || ''; msg.className = 'msg ' + (cls || ''); }
   function updateTip() {
     var a = parse(importe.value), b = parse(real.value);
-    $('tip').innerHTML = (a !== null && b !== null && b <= a) ? 'Propina: <b>' + fmt.format(a - b) + '</b>' : '';
   }
   document.querySelectorAll('#tarjeta button').forEach(function (b) {
     b.addEventListener('click', function () {
@@ -167,8 +209,6 @@
   $('sinprop').addEventListener('click', function () { real.value = importe.value; updateTip(); say(''); });
   importe.addEventListener('input', function () { updateTip(); say(''); });
   real.addEventListener('input', function () { updateTip(); say(''); });
-  importe.addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); real.focus(); } });
-  real.addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); real.blur(); } });
 
   function resetForm() {
     importe.value = ''; real.value = ''; tarjeta = 'NO';
@@ -176,12 +216,9 @@
     updateTip();
   }
 
-  // ---- envío ----
   function send(a, b) {
     var body = new URLSearchParams();
-    body.append(ENTRY_IMPORTE, toText(a));
-    body.append(ENTRY_TARJETA, tarjeta);
-    body.append(ENTRY_REAL, toText(b));
+    body.append(ENTRY_IMPORTE, toText(a)); body.append(ENTRY_TARJETA, tarjeta); body.append(ENTRY_REAL, toText(b));
     var ctrl = typeof AbortController !== 'undefined' ? new AbortController() : null;
     var timer = ctrl ? setTimeout(function () { ctrl.abort(); }, TIMEOUT_MS) : null;
     return fetch(FORM_URL, { method: 'POST', mode: 'no-cors', body: body, signal: ctrl ? ctrl.signal : undefined })
@@ -194,14 +231,11 @@
     if (a === null || a <= 0) { say('Escribe el importe', 'err'); importe.focus(); return; }
     if (b === null) { say('Escribe el real (o pulsa “Sin propina”)', 'err'); real.focus(); return; }
     if (b > a) { say('El real no puede ser mayor que el importe', 'err'); real.focus(); return; }
-
     sending = true; save.disabled = true; save.textContent = 'Enviando…'; say('');
     send(a, b).then(function () {
-      addRide(a);
-      resetForm();
-      save.classList.add('done'); save.textContent = 'Guardada ✓';
-      say('Lista para la siguiente', 'ok');
-      importe.focus();   // en iPhone, a veces hace falta tocar el primer campo
+      addRide(a); resetForm();
+      save.classList.add('done'); save.textContent = 'Guardada ✓'; say('Lista para la siguiente', 'ok');
+      importe.focus(); checkGoal();
       setTimeout(function () { save.classList.remove('done'); save.textContent = 'Guardar'; say(''); }, 2200);
     }).catch(function (e) {
       var dudosa = e && e.name === 'AbortError';
@@ -212,8 +246,7 @@
 
   document.addEventListener('visibilitychange', function () { if (!document.hidden) renderToday(); });
   setInterval(renderToday, 60000);
-  renderToday(); updateTip();
-
+  renderToday(); renderLast(); updateTip();
   if ('serviceWorker' in navigator) { navigator.serviceWorker.register('sw.js').catch(function () {}); }
 })();
 </script>
