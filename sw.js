@@ -1,5 +1,5 @@
 // Guarda la app en el móvil para que abra aunque no haya cobertura.
-var CACHE = 'carreras-v5';
+var CACHE = 'carreras-v51';
 var FILES = ['./', 'index.html', 'manifest.webmanifest', 'icon-180.png', 'icon-512.png'];
 
 self.addEventListener('install', function (e) {
