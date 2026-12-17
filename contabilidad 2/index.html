@@ -1,0 +1,512 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<meta name="robots" content="noindex, nofollow">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#FFFFFF" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#12151A" media="(prefers-color-scheme: dark)">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Contabilidad">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-180.png">
+<title>Contabilidad</title>
+<style>
+  :root {
+    --bg: #12151A; --card: #1B2028; --line: #2A303B; --text: #F2F4F7; --muted: #8D95A3;
+    --amber: #F5B82E; --amber-text: #F5B82E; --amber-dark: #1A1405; --green: #3DD68C; --red: #FF6B6B;
+    --no-bg: #2B323E; --no-line: #3A4352; --placeholder: #4B5361; --foot: #4B5361;
+    --sh-card: 0 2px 4px rgba(0,0,0,.35), 0 8px 18px rgba(0,0,0,.30);
+    --sh-btn: 0 3px 0 rgba(0,0,0,.35), 0 8px 16px rgba(0,0,0,.30);
+    --sh-glow: 0 8px 22px rgba(245,184,46,.30);
+    --sh-inset: inset 0 3px 6px rgba(0,0,0,.35);
+  }
+  [data-tema="blanco"] {
+    --bg: #FFFFFF; --card: #F3F4F6; --line: #E1E4EA; --text: #12151A; --muted: #6B7280;
+    --amber: #F5B82E; --amber-text: #B5730A; --amber-dark: #1A1405; --green: #1FAE6B; --red: #E5484D;
+    --no-bg: #E5E7EB; --no-line: #CDD2DA; --placeholder: #B4BAC5; --foot: #B4BAC5;
+    --sh-card: 0 1px 2px rgba(16,24,40,.10), 0 6px 16px rgba(16,24,40,.10);
+    --sh-btn: 0 2px 0 rgba(16,24,40,.10), 0 6px 14px rgba(16,24,40,.12);
+    --sh-glow: 0 8px 22px rgba(245,184,46,.45);
+    --sh-inset: inset 0 3px 6px rgba(16,24,40,.16);
+  }
+  [data-tema="suave"] {
+    --bg: #E8EAEE; --card: #F5F6F8; --line: #D3D7DE; --text: #1C2027; --muted: #667085;
+    --amber: #F0B429; --amber-text: #A46A0C; --amber-dark: #1A1405; --green: #22A06B; --red: #D64550;
+    --no-bg: #D9DCE2; --no-line: #C2C7D0; --placeholder: #A9AFBB; --foot: #A9AFBB;
+    --sh-card: 0 1px 2px rgba(16,24,40,.10), 0 6px 16px rgba(16,24,40,.12);
+    --sh-btn: 0 2px 0 rgba(16,24,40,.12), 0 6px 14px rgba(16,24,40,.14);
+    --sh-glow: 0 8px 22px rgba(240,180,41,.50);
+    --sh-inset: inset 0 3px 6px rgba(16,24,40,.18);
+  }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body { margin: 0; height: 100%; background: var(--bg); color: var(--text);
+    font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Helvetica Neue", Arial, sans-serif;
+    -webkit-text-size-adjust: 100%; overscroll-behavior: none; }
+  .app { min-height: 100%; display: flex; flex-direction: column;
+    padding: calc(env(safe-area-inset-top) + 20px) 20px calc(env(safe-area-inset-bottom) + 20px); max-width: 520px; margin: 0 auto; }
+
+  .top { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 22px; }
+  .stat .label { font-size: 12px; color: var(--muted); text-transform: uppercase; letter-spacing: .08em; }
+  .stat .amount { font-size: 30px; font-weight: 800; color: var(--amber-text); font-variant-numeric: tabular-nums; line-height: 1.1; }
+  .stat.right { text-align: right; }
+
+  .row2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 8px; }
+  .field > .name { display: block; font-size: 13px; font-weight: 600; color: var(--muted); text-transform: uppercase; letter-spacing: .08em; margin-bottom: 8px; }
+  .inputwrap { position: relative; background: var(--card); border: 2px solid transparent; border-radius: 22px; box-shadow: var(--sh-card); transition: box-shadow .15s; }
+  .inputwrap:focus-within { border-color: var(--amber); }
+  .inputwrap input { width: 100%; background: transparent; border: 0; outline: 0; color: var(--text);
+    font: inherit; font-weight: 700; font-size: 32px; height: 78px; font-variant-numeric: tabular-nums; padding: 0 36px 0 16px; }
+  .inputwrap .eur { position: absolute; right: 14px; top: 50%; transform: translateY(-50%); color: var(--muted); font-size: 18px; font-weight: 600; }
+  .inputwrap input::placeholder { color: var(--placeholder); }
+
+  .center { display: flex; justify-content: center; margin: 14px 0 26px; }
+  .chip { border: 0; background: var(--card); box-shadow: var(--sh-btn); color: var(--amber-text); font: inherit; font-size: 15px;
+    font-weight: 700; padding: 9px 18px; border-radius: 999px; }
+  .chip:active { transform: translateY(2px); box-shadow: 0 0 0 rgba(0,0,0,0), 0 2px 6px rgba(16,24,40,.12); }
+
+  .block > .name { display: block; text-align: center; font-size: 13px; font-weight: 600; color: var(--muted); text-transform: uppercase; letter-spacing: .08em; margin-bottom: 8px; }
+  .seg { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .seg button { height: 64px; border-radius: 22px; border: 2px solid transparent; background: var(--card); box-shadow: var(--sh-btn); transition: transform .08s, box-shadow .08s;
+    color: var(--muted); font: inherit; font-size: 24px; font-weight: 800; letter-spacing: .04em; }
+  .seg button:active { transform: translateY(2px); }
+  .seg button.on[data-v="SI"] { background: var(--amber); color: var(--amber-dark); box-shadow: var(--sh-btn), var(--sh-glow); }
+  .seg button.on[data-v="NO"] { background: var(--no-bg); color: var(--text); box-shadow: var(--sh-inset); }
+
+  .spacer { flex: 1; min-height: 8px; }
+  .msg { min-height: 24px; margin-bottom: 10px; text-align: center; font-size: 15px; font-weight: 600; }
+  .msg.ok { color: var(--green); } .msg.err { color: var(--red); } .msg.warn { color: var(--amber-text); }
+  .save { width: 100%; height: 74px; border: 0; border-radius: 24px; background: var(--amber); color: var(--amber-dark); box-shadow: var(--sh-btn), var(--sh-glow); transition: transform .08s;
+    font: inherit; font-size: 24px; font-weight: 800; letter-spacing: .02em; }
+  .save:active { transform: translateY(2px) scale(.99); }
+  .save[disabled] { opacity: .55; }
+  .save.done { background: var(--green); color: #fff; }
+  .foot { text-align: center; margin-top: 12px; font-size: 11px; color: var(--foot); }
+  #confeti { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 10; }
+  :root { --azul: #338ced; --amb2: #d28e05; --gris: #8D95A3; --pos: #3DD68C; --neg: #FF6B6B; }
+  [data-tema="blanco"], [data-tema="suave"] { --azul: #257de0; --amb2: #f2a600; --gris: #9CA3AF; --pos: #1B7F4F; --neg: #B42318; }
+  [hidden] { display: none !important; }
+  .app { padding-top: calc(env(safe-area-inset-top) + 34px); padding-bottom: calc(env(safe-area-inset-bottom) + 104px); }
+  #v-reg { display: flex; flex-direction: column; flex: 1; }
+  .tabbar { position: fixed; left: 0; right: 0; bottom: 0; z-index: 5; padding: 8px 20px calc(env(safe-area-inset-bottom) + 10px); background: var(--bg); }
+  .tabbar .in { max-width: 520px; margin: 0 auto; display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 4px; background: var(--card); border-radius: 22px; padding: 6px; box-shadow: var(--sh-card); }
+  .tabbar button { border: 0; background: transparent; font: inherit; font-size: 15px; font-weight: 800; color: var(--muted); padding: 13px 0; border-radius: 16px; }
+  .tabbar button.on { background: var(--amber); color: var(--amber-dark); }
+  .vh { display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; }
+  .vh h1 { font-size: 26px; margin: 0; font-weight: 800; }
+  .rbtn { border: 0; background: var(--card); box-shadow: var(--sh-btn); color: var(--text); font: inherit; font-size: 20px; font-weight: 700; width: 42px; height: 42px; border-radius: 999px; }
+  .rbtn:active { transform: translateY(2px); }
+  .seg3 { display: grid; grid-template-columns: 1fr 1fr 1fr; background: var(--card); border-radius: 16px; padding: 4px; margin-bottom: 12px; }
+  .seg3 button { border: 0; background: transparent; font: inherit; font-size: 15px; font-weight: 700; color: var(--muted); padding: 10px 0; border-radius: 12px; }
+  .seg3 button.on { background: var(--bg); color: var(--text); box-shadow: var(--sh-btn); }
+  .nav { display: flex; justify-content: space-between; align-items: center; margin: 4px 0 12px; font-weight: 800; font-size: 17px; }
+  .nav button { border: 0; background: transparent; color: var(--text); font: inherit; font-size: 28px; line-height: 1; padding: 4px 14px; }
+  .nav button[disabled] { opacity: .25; }
+  .card { background: var(--card); border-radius: 22px; padding: 16px; margin-bottom: 12px; box-shadow: var(--sh-card); }
+  .lab { font-size: 12px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
+  .big { font-size: 38px; font-weight: 800; color: var(--amber-text); line-height: 1.1; margin: 4px 0 12px; font-variant-numeric: tabular-nums; }
+  .vs { font-size: 14px; font-weight: 700; margin: -4px 0 12px; }
+  .tri { display: flex; justify-content: space-between; gap: 8px; }
+  .tri b { display: block; font-size: 16px; white-space: nowrap; font-variant-numeric: tabular-nums; }
+  .tri span { font-size: 12px; color: var(--muted); }
+  .split { display: flex; height: 14px; border-radius: 7px; overflow: hidden; margin: 10px 0; gap: 2px; }
+  .split div { height: 100%; }
+  .leg { font-size: 13px; font-weight: 600; margin-top: 6px; }
+  .leg i { display: inline-block; width: 10px; height: 10px; border-radius: 3px; margin-right: 6px; }
+  .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 12px; }
+  .grid .card { margin: 0; }
+  .grid b { display: block; font-size: 21px; margin-top: 4px; font-variant-numeric: tabular-nums; }
+  .grid small { font-size: 12px; color: var(--muted); }
+  .ct { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 6px; }
+  .ct b { font-size: 15px; }
+  .key { display: flex; gap: 14px; font-size: 12px; font-weight: 600; }
+  .key i { display: inline-block; width: 10px; height: 10px; border-radius: 3px; margin-right: 5px; }
+  svg .gl { stroke: var(--line); stroke-width: 1; }
+  svg .tx { fill: var(--muted); font-size: 10.5px; }
+  svg .tv { fill: var(--text); font-size: 11px; font-weight: 700; }
+  svg .b1 { fill: var(--amber); } svg .b2 { fill: var(--gris); }
+  svg .goal { stroke: var(--muted); stroke-width: 1.5; stroke-dasharray: 4 4; }
+  .lst { display: grid; grid-template-columns: 1.1fr 1fr auto; padding: 11px 0; border-top: 1px solid var(--line); font-size: 14.5px; font-variant-numeric: tabular-nums; width: 100%; background: transparent; border-left: 0; border-right: 0; border-bottom: 0; color: var(--text); font-family: inherit; text-align: left; }
+  .lst.on { font-weight: 800; }
+  .lst span:nth-child(2) { color: var(--muted); }
+  .lst span:nth-child(3) { text-align: right; }
+  svg .halo { stroke: var(--card); stroke-width: 4px; paint-order: stroke; }
+  .pick { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 12px; }
+  .pk { border-radius: 18px; padding: 10px 12px; background: var(--card); box-shadow: var(--sh-card); min-width: 0; }
+  .pk small { display: flex; align-items: center; gap: 6px; font-size: 11px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
+  .pk small::before { content: ""; width: 10px; height: 10px; border-radius: 3px; background: var(--c); }
+  .pk select, .pk input { display: block; width: 100%; margin-top: 3px; padding: 0; border: 0; background: transparent; color: var(--text); font: inherit; font-size: 17px; font-weight: 800; -webkit-appearance: none; appearance: none; outline: 0; min-height: 24px; }
+  table { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
+  th { font-size: 11px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); text-align: right; padding: 0 0 8px; }
+  th:first-child, td:first-child { text-align: left; }
+  td { padding: 9px 0; font-size: 14.5px; text-align: right; border-top: 1px solid var(--line); white-space: nowrap; }
+  td:first-child { color: var(--muted); font-size: 13px; }
+  td.a { font-weight: 800; }
+  .up { color: var(--pos); font-weight: 800; } .dn { color: var(--neg); font-weight: 800; } .eq { color: var(--muted); font-weight: 800; }
+  .note { text-align: center; color: var(--muted); font-size: 14px; padding: 18px 8px; line-height: 1.4; }
+  .note.err { color: var(--red); }
+  .setup input { width: 100%; font: inherit; font-size: 16px; padding: 14px; border-radius: 14px; border: 2px solid var(--line); background: var(--bg); color: var(--text); margin: 10px 0; }
+  .setup p { margin: 6px 0; font-size: 14.5px; line-height: 1.4; }
+  .btn2 { width: 100%; border: 0; border-radius: 18px; background: var(--amber); color: var(--amber-dark); font: inherit; font-size: 17px; font-weight: 800; padding: 15px; box-shadow: var(--sh-btn); }
+  .linkbtn { display: block; margin: 8px auto 0; border: 0; background: transparent; color: var(--muted); font: inherit; font-size: 13px; text-decoration: underline; padding: 8px; }
+  .tabbar .in { grid-template-columns: 1fr 1fr; }
+  #confeti { display: none; }
+  .hb { display: flex; gap: 10px; }
+  .datepick { position: relative; display: inline-block; padding: 8px 16px; border-radius: 999px; background: var(--card); box-shadow: var(--sh-btn); font-weight: 800; font-size: 17px; }
+  .datepick input { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; font-size: 16px; border: 0; background: transparent; -webkit-appearance: none; appearance: none; }
+  .ver { text-align: center; color: var(--muted); font-size: 12px; padding: 10px 0 0; }
+</style>
+</head>
+<body>
+<div class="app">
+
+<section id="v-res"></section>
+<section id="v-cmp" hidden></section>
+</div>
+<nav class="tabbar"><div class="in"><button data-t="res" class="on">Resumen</button><button data-t="cmp">Comparar</button></div></nav>
+
+
+<script>
+(function () {
+  var OBJETIVO = 300, URL_KEY = 'resumenUrl';
+  var DIAS = ['Dom', 'Lun', 'Mar', 'Mié', 'Jue', 'Vie', 'Sáb'];
+  var MES3 = ['ene', 'feb', 'mar', 'abr', 'may', 'jun', 'jul', 'ago', 'sep', 'oct', 'nov', 'dic'];
+  var MESL = ['Enero', 'Febrero', 'Marzo', 'Abril', 'Mayo', 'Junio', 'Julio', 'Agosto', 'Septiembre', 'Octubre', 'Noviembre', 'Diciembre'];
+  var $ = function (id) { return document.getElementById(id); };
+  var oculto = true; // el saldo siempre empieza oculto
+
+  // ---------- utilidades ----------
+  function pad(n) { return n < 10 ? '0' + n : '' + n; }
+  function ks(y, m, d) { return y + '-' + pad(m) + '-' + pad(d); }
+  function pk(k) { var p = k.split('-'); return { y: +p[0], m: +p[1], d: +p[2] }; }
+  function addDays(k, n) { var o = pk(k), t = new Date(o.y, o.m - 1, o.d + n); return ks(t.getFullYear(), t.getMonth() + 1, t.getDate()); }
+  function dow(k) { var o = pk(k); return new Date(o.y, o.m - 1, o.d).getDay(); }
+  function dim(y, m) { return new Date(y, m, 0).getDate(); }
+  function labDia(k) { var o = pk(k); return DIAS[dow(k)] + ' ' + o.d + ' ' + MES3[o.m - 1] + ' ' + o.y; }
+  function labDiaCorto(k) { var o = pk(k); return DIAS[dow(k)] + ' ' + o.d + ' ' + MES3[o.m - 1]; }
+  function eur(x, dec) {
+    dec = dec === undefined ? 2 : dec;
+    var neg = x < 0; x = Math.abs(x);
+    var p = x.toFixed(dec).split('.');
+    p[0] = p[0].replace(/\B(?=(\d{3})+(?!\d))/g, '.');
+    return (neg ? '-' : '') + p.join(',') + ' €';
+  }
+  function eurO(x, dec) { return oculto ? '•••• €' : eur(x, dec); } // solo para el recuadro de Bruto
+  function num(n) { return String(n).replace(/\B(?=(\d{3})+(?!\d))/g, '.'); }
+  function pc(x, dec) { return x.toFixed(dec === undefined ? 1 : dec).replace('.', ',') + ' %'; }
+
+  // ---------- datos ----------
+  var datos = null, keys = [], estado = 'vacio', cargadoEn = 0, loadP = null;
+  function url() { try { return localStorage.getItem(URL_KEY) || ''; } catch (e) { return ''; } }
+  function cargar(force) {
+    if (!url()) return Promise.resolve();
+    if (loadP) return loadP;
+    if (datos && !force && Date.now() - cargadoEn < 60000) return Promise.resolve();
+    estado = 'cargando'; render();
+    var ctrl = typeof AbortController !== 'undefined' ? new AbortController() : null;
+    var timer = ctrl ? setTimeout(function () { ctrl.abort(); }, 25000) : null;
+    loadP = fetch(url(), { cache: 'no-store', signal: ctrl ? ctrl.signal : undefined })
+      .then(function (r) { if (!r.ok) throw new Error('http'); return r.json(); })
+      .then(function (j) {
+        if (!j || typeof j.dias !== 'object') throw new Error('formato');
+        datos = j.dias; keys = Object.keys(datos).sort(); cargadoEn = Date.now(); estado = 'ok'; iniciar();
+      })
+      .catch(function () { estado = 'error'; })
+      .then(function () { if (timer) clearTimeout(timer); loadP = null; render(); });
+    return loadP;
+  }
+  function zero() { return { n: 0, bruto: 0, tarjeta: 0, real: 0, dias: 0 }; }
+  function addTo(a, r) { a.n += r.n; a.bruto += r.bruto; a.tarjeta += r.tarjeta; a.real += r.real; if (r.n > 0) a.dias++; }
+  function aggDia(k) { var a = zero(); if (datos[k]) addTo(a, datos[k]); return a; }
+  function aggPref(pref, maxSuf) {
+    var a = zero();
+    keys.forEach(function (k) { if (k.indexOf(pref) === 0 && (!maxSuf || k.slice(5) <= maxSuf)) addTo(a, datos[k]); });
+    return a;
+  }
+  function aggMes(y, m) { return aggPref(y + '-' + pad(m) + '-'); }
+  function aggAnio(y, maxSuf) { return aggPref(y + '-', maxSuf); }
+  function efe(a) { return a.bruto - a.tarjeta; }
+  function prop(a) { return a.bruto - a.real; }
+  function mCar(a) { return a.n ? a.bruto / a.n : 0; }
+  function mDia(a) { return a.dias ? a.bruto / a.dias : 0; }
+
+  // ---------- estado de pantallas ----------
+  var vista = 'res';
+  var res = { modo: 'mes', dia: '', y: 0, m: 0, anio: 0 };
+  var cmp = { modo: 'mes', izq: '', der: '' };
+  function iniciar() {
+    if (!keys.length) return;
+    var ult = keys[keys.length - 1], o = pk(ult);
+    if (!res.dia || !datos[res.dia] && res.dia > ult) { res.dia = ult; res.y = o.y; res.m = o.m; res.anio = o.y; }
+    if (!cmp.izq) defCmp();
+  }
+  function listaMeses() { var s = {}; keys.forEach(function (k) { s[k.slice(0, 7)] = 1; }); return Object.keys(s).sort().reverse(); }
+  function listaAnios() { var s = {}; keys.forEach(function (k) { s[k.slice(0, 4)] = 1; }); return Object.keys(s).sort().reverse(); }
+  function defCmp() {
+    var ult = keys[keys.length - 1], o = pk(ult);
+    if (cmp.modo === 'dia') { cmp.izq = ult; cmp.der = addDays(ult, -364); }
+    else if (cmp.modo === 'mes') {
+      var ms = listaMeses(), a = o.y + '-' + pad(o.m), b = (o.y - 1) + '-' + pad(o.m);
+      cmp.izq = a; cmp.der = ms.indexOf(b) >= 0 ? b : (ms[1] || a);
+    } else {
+      var ys = listaAnios(); cmp.izq = ys[0]; cmp.der = ys[1] || ys[0];
+    }
+  }
+
+  // ---------- gráficos ----------
+  function barra(x, y, w, base, cls) {
+    var h = base - y; if (h < 0.5) return '';
+    var r = Math.min(3, w / 2, h);
+    return '<path class="' + cls + '" d="M' + x.toFixed(1) + ',' + base.toFixed(1) + ' V' + (y + r).toFixed(1) + ' Q' + x.toFixed(1) + ',' + y.toFixed(1) + ' ' + (x + r).toFixed(1) + ',' + y.toFixed(1) +
+      ' H' + (x + w - r).toFixed(1) + ' Q' + (x + w).toFixed(1) + ',' + y.toFixed(1) + ' ' + (x + w).toFixed(1) + ',' + (y + r).toFixed(1) + ' V' + base.toFixed(1) + ' Z"/>';
+  }
+  function chartMes(y, m) {
+    var n = dim(y, m), vals = [], mx = 0, i;
+    for (i = 1; i <= n; i++) { var r = datos[ks(y, m, i)]; var v = r ? r.bruto : 0; vals.push(v); if (v > mx) mx = v; }
+    var W = 350, H = 170, pl = 10, pr = 10, pt = 22, pb = 22;
+    var ymax = Math.max(OBJETIVO * 1.15, mx * 1.12), bw = (W - pl - pr) / n;
+    var Y = function (v) { return pt + (H - pt - pb) * (1 - v / ymax); }, base = Y(0), g = '';
+    [0, OBJETIVO / 2, OBJETIVO].forEach(function (v) { g += '<line class="gl" x1="' + pl + '" x2="' + (W - pr) + '" y1="' + Y(v).toFixed(1) + '" y2="' + Y(v).toFixed(1) + '"/>'; });
+    var best = -1;
+    vals.forEach(function (v, j) { if (v > 0) { g += barra(pl + j * bw + bw * 0.18, Y(v), bw * 0.64, base, 'b1'); if (best < 0 || v > vals[best]) best = j; } });
+    g += '<line class="goal" x1="' + pl + '" x2="' + (W - pr) + '" y1="' + Y(OBJETIVO).toFixed(1) + '" y2="' + Y(OBJETIVO).toFixed(1) + '"/>';
+    g += '<text class="tx halo" x="' + pl + '" y="' + (Y(OBJETIVO) - 5).toFixed(1) + '">Objetivo ' + OBJETIVO + ' €</text>';
+    if (best >= 0) g += '<text class="tv" text-anchor="middle" x="' + (pl + best * bw + bw / 2).toFixed(1) + '" y="' + (Y(vals[best]) - 5).toFixed(1) + '">' + eur(vals[best], 0) + '</text>';
+    [1, 8, 15, 22, 29].forEach(function (d) { if (d <= n) g += '<text class="tx" text-anchor="middle" x="' + (pl + (d - 1) * bw + bw / 2).toFixed(1) + '" y="' + (H - 6) + '">' + d + '</text>'; });
+    return '<svg viewBox="0 0 ' + W + ' ' + H + '" width="100%" role="img" aria-label="Bruto por día">' + g + '</svg>';
+  }
+  function chartAnio(y, hayPrev) {
+    var cur = [], prv = [], mx = 0, i;
+    for (i = 1; i <= 12; i++) { var a = aggMes(y, i).bruto, b = hayPrev ? aggMes(y - 1, i).bruto : 0; cur.push(a); prv.push(b); mx = Math.max(mx, a, b); }
+    var W = 350, H = 190, pl = 10, pr = 10, pt = 24, pb = 22;
+    var ymax = Math.max(1000, Math.ceil(mx * 1.1 / 1000) * 1000), gw = (W - pl - pr) / 12, bw = gw * 0.32;
+    var Y = function (v) { return pt + (H - pt - pb) * (1 - v / ymax); }, base = Y(0), g = '';
+    [0, ymax / 2, ymax].forEach(function (v) { g += '<line class="gl" x1="' + pl + '" x2="' + (W - pr) + '" y1="' + Y(v).toFixed(1) + '" y2="' + Y(v).toFixed(1) + '"/>'; });
+    var best = -1;
+    for (i = 0; i < 12; i++) {
+      var gx = pl + i * gw + gw * (hayPrev ? 0.12 : 0.3);
+      if (hayPrev) { g += barra(gx, Y(prv[i]), bw, base, 'b2'); g += barra(gx + bw + 2, Y(cur[i]), bw, base, 'b1'); }
+      else g += barra(gx, Y(cur[i]), bw * 1.1, base, 'b1');
+      g += '<text class="tx" text-anchor="middle" x="' + (pl + i * gw + gw / 2).toFixed(1) + '" y="' + (H - 6) + '">' + MESL[i][0] + '</text>';
+      if (cur[i] > 0 && (best < 0 || cur[i] > cur[best])) best = i;
+    }
+    if (best >= 0) g += '<text class="tv" text-anchor="middle" x="' + (pl + best * gw + gw / 2).toFixed(1) + '" y="' + (Y(cur[best]) - 6).toFixed(1) + '">' + eur(cur[best], 0) + '</text>';
+    g += '<text class="tx" x="' + pl + '" y="' + (Y(ymax) - 5).toFixed(1) + '">' + eur(ymax, 0) + '</text>';
+    return '<svg viewBox="0 0 ' + W + ' ' + H + '" width="100%" role="img" aria-label="Bruto por mes">' + g + '</svg>';
+  }
+
+  // ---------- bloques de Resumen ----------
+  function bloqueTotales(a, titulo, extra) {
+    return '<div class="card"><div class="lab">' + titulo + '</div><div class="big">' + eurO(a.bruto) + '</div>' + (extra || '') +
+      '<div class="tri"><div><b>' + eurO(a.real) + '</b><span>Real</span></div><div><b>' + eurO(prop(a)) + '</b><span>Propinas</span></div><div><b>' + num(a.n) + '</b><span>Carreras</span></div></div></div>';
+  }
+  function bloqueTarjeta(a) {
+    if (a.bruto <= 0) return '';
+    var pt = Math.round(a.tarjeta / a.bruto * 100), pe = 100 - pt;
+    return '<div class="card"><div class="lab">Tarjeta y efectivo</div><div class="split"><div style="width:' + pt + '%;background:var(--azul)"></div><div style="width:' + pe + '%;background:var(--amb2)"></div></div>' +
+      '<div class="leg"><i style="background:var(--azul)"></i>Tarjeta ' + eur(a.tarjeta) + ' · ' + pt + ' %</div>' +
+      '<div class="leg"><i style="background:var(--amb2)"></i>Efectivo ' + eur(efe(a)) + ' · ' + pe + ' %</div></div>';
+  }
+  function tarjetaGrid(l, v, s) { return '<div class="card"><div class="lab">' + l + '</div><b>' + v + '</b>' + (s ? '<small>' + s + '</small>' : '') + '</div>'; }
+
+  function vDia() {
+    var a = aggDia(res.dia), pm = pk(res.dia), mes = aggMes(pm.y, pm.m), h = '';
+    var ant = keys[0], ult = keys[keys.length - 1];
+    h += '<div class="nav"><button data-a="dprev"' + (res.dia <= ant ? ' disabled' : '') + '>‹</button><label class="datepick">' + labDia(res.dia) + ' ▾<input type="date" data-dp="1" value="' + res.dia + '" min="' + ant + '" max="' + ult + '" aria-label="Elegir día"></label><button data-a="dnext"' + (res.dia >= ult ? ' disabled' : '') + '>›</button></div>';
+    if (a.n === 0) return h + '<div class="card note">Sin carreras este día.</div>' + ultimos();
+    h += bloqueTotales(a, 'Bruto') + bloqueTarjeta(a);
+    var dif = mDia(mes) ? (a.bruto - mDia(mes)) / mDia(mes) * 100 : null;
+    h += '<div class="grid">' + tarjetaGrid('Media por carrera', eur(mCar(a))) +
+      tarjetaGrid('Un día normal del mes', eur(mDia(mes), 0), dif === null ? '' : (dif >= 0 ? '▲ ' : '▼ ') + 'este día ' + pc(Math.abs(dif), 0) + (dif >= 0 ? ' más' : ' menos')) + '</div>';
+    return h + ultimos();
+  }
+  function ultimos() {
+    var h = '<div class="card"><div class="ct"><b>Últimos días</b></div>';
+    keys.slice(-10).reverse().forEach(function (k) {
+      h += '<button class="lst' + (k === res.dia ? ' on' : '') + '" data-a="pickdia" data-k="' + k + '"><span>' + labDiaCorto(k) + '</span><span>' + datos[k].n + ' carreras</span><span>' + eur(datos[k].bruto) + '</span></button>';
+    });
+    return h + '</div>';
+  }
+  function vMes() {
+    var y = res.y, m = res.m, a = aggMes(y, m), h = '';
+    var ant = pk(keys[0]), ult = pk(keys[keys.length - 1]);
+    var cur = y * 12 + m, pa = ant.y * 12 + ant.m, pu = ult.y * 12 + ult.m;
+    h += '<div class="nav"><button data-a="mprev"' + (cur <= pa ? ' disabled' : '') + '>‹</button><span>' + MESL[m - 1] + ' ' + y + '</span><button data-a="mnext"' + (cur >= pu ? ' disabled' : '') + '>›</button></div>';
+    if (a.n === 0) return h + '<div class="card note">Sin carreras este mes.</div>';
+    var best = '', bv = 0, obj = 0, i;
+    for (i = 1; i <= dim(y, m); i++) { var r = datos[ks(y, m, i)]; if (r) { if (r.bruto > bv) { bv = r.bruto; best = i; } if (r.bruto >= OBJETIVO) obj++; } }
+    h += bloqueTotales(a, 'Bruto') + bloqueTarjeta(a);
+    h += '<div class="grid">' + tarjetaGrid('Media por carrera', eur(mCar(a))) + tarjetaGrid('Media por día', eur(mDia(a)), a.dias + ' días trabajados') +
+      tarjetaGrid('Mejor día', eur(bv, 0), 'día ' + best) + tarjetaGrid('Días de objetivo', obj, OBJETIVO + ' € o más') + '</div>';
+    h += '<div class="card"><div class="ct"><b>Bruto por día</b><span class="lab">' + MESL[m - 1] + '</span></div>' + chartMes(y, m) + '</div>';
+    return h;
+  }
+  function vAnio() {
+    var y = res.anio, ys = listaAnios().map(Number), h = '';
+    var a, prevTxt = '', hayPrev = ys.indexOf(y - 1) >= 0;
+    a = aggAnio(y);
+    h += '<div class="nav"><button data-a="aprev"' + (y <= ys[ys.length - 1] ? ' disabled' : '') + '>‹</button><span>' + y + '</span><button data-a="anext"' + (y >= ys[0] ? ' disabled' : '') + '>›</button></div>';
+    var ult = keys[keys.length - 1], extra = '';
+    if (hayPrev && a.bruto > 0) {
+      var parcial = pk(ult).y === y && ult.slice(5) < '12-31', pr = aggAnio(y - 1, parcial ? ult.slice(5) : null);
+      if (pr.bruto > 0) {
+        var p = (a.bruto - pr.bruto) / pr.bruto * 100;
+        extra = '<div class="vs ' + (p >= 0 ? 'up' : 'dn') + '">' + (p >= 0 ? '▲ +' : '▼ −') + pc(Math.abs(p)) + ' frente a ' + (y - 1) + (parcial ? ' hasta el mismo día' : '') + ' (' + eurO(pr.bruto) + ')</div>';
+      }
+    }
+    if (a.n === 0) return h + '<div class="card note">Sin carreras este año.</div>';
+    var meses = 0, bm = 0, bmv = 0, i;
+    for (i = 1; i <= 12; i++) { var t = aggMes(y, i); if (t.n > 0) meses++; if (t.bruto > bmv) { bmv = t.bruto; bm = i; } }
+    h += bloqueTotales(a, 'Bruto ' + y, extra) + bloqueTarjeta(a);
+    h += '<div class="grid">' + tarjetaGrid('Media por mes', eur(a.bruto / meses), meses + ' meses con carreras') + tarjetaGrid('Media por día', eur(mDia(a)), a.dias + ' días trabajados') +
+      tarjetaGrid('Media por carrera', eur(mCar(a))) + tarjetaGrid('Mejor mes', MESL[bm - 1], eur(bmv, 0)) + '</div>';
+    h += '<div class="card"><div class="ct"><b>Bruto por mes</b>' + (hayPrev ? '<div class="key"><span><i style="background:var(--amber)"></i>' + y + '</span><span><i style="background:var(--gris)"></i>' + (y - 1) + '</span></div>' : '') + '</div>' + chartAnio(y, hayPrev) + '</div>';
+    return h;
+  }
+
+  // ---------- Comparar ----------
+  function difCelda(a, b) {
+    if (!b) return '<td class="eq">—</td>';
+    var p = (a - b) / b * 100;
+    if (Math.abs(p) < 0.05) return '<td class="eq">= 0 %</td>';
+    return '<td class="' + (p > 0 ? 'up' : 'dn') + '">' + (p > 0 ? '▲ ' : '▼ ') + pc(Math.abs(p)) + '</td>';
+  }
+  function fila(lab, a, b, f) { return '<tr><td>' + lab + '</td><td class="a">' + f(a) + '</td><td>' + f(b) + '</td>' + difCelda(a, b) + '</tr>'; }
+  function aggCmp(k) {
+    if (cmp.modo === 'dia') return aggDia(k);
+    if (cmp.modo === 'mes') { var p = k.split('-'); return aggMes(+p[0], +p[1]); }
+    return aggAnio(+k);
+  }
+  function cabCmp(k) {
+    if (cmp.modo === 'dia') { var o = pk(k); return o.d + ' ' + MES3[o.m - 1] + ' ' + String(o.y).slice(2); }
+    if (cmp.modo === 'mes') { var p = k.split('-'); return MESL[+p[1] - 1].slice(0, 3) + ' ' + p[0].slice(2); }
+    return k;
+  }
+  function selector(lado, k, color) {
+    var h = '<div class="pk" style="--c:' + color + '"><small>' + (lado === 'izq' ? 'Izquierda' : 'Derecha') + '</small>';
+    if (cmp.modo === 'dia') h += '<input type="date" data-l="' + lado + '" value="' + k + '">';
+    else {
+      h += '<select data-l="' + lado + '">';
+      (cmp.modo === 'mes' ? listaMeses() : listaAnios()).forEach(function (v) {
+        var txt = cmp.modo === 'mes' ? MESL[+v.slice(5) - 1] + ' ' + v.slice(0, 4) : v;
+        h += '<option value="' + v + '"' + (v === k ? ' selected' : '') + '>' + txt + '</option>';
+      });
+      h += '</select>';
+    }
+    return h + '</div>';
+  }
+  function vCmp() {
+    var a = aggCmp(cmp.izq), b = aggCmp(cmp.der), h = '';
+    h += '<div class="seg3"><button data-a="cmodo" data-v="dia"' + (cmp.modo === 'dia' ? ' class="on"' : '') + '>Día con día</button><button data-a="cmodo" data-v="mes"' + (cmp.modo === 'mes' ? ' class="on"' : '') + '>Mes con mes</button><button data-a="cmodo" data-v="anio"' + (cmp.modo === 'anio' ? ' class="on"' : '') + '>Año con año</button></div>';
+    h += '<div class="pick">' + selector('izq', cmp.izq, 'var(--amber)') + selector('der', cmp.der, 'var(--gris)') + '</div>';
+    var e0 = function (v) { return eur(v, 0); }, e2 = function (v) { return eur(v, 2); }, nn = function (v) { return num(v); };
+    var rows = fila('Bruto', a.bruto, b.bruto, e0) + fila('Real', a.real, b.real, e0) + fila('Propinas', prop(a), prop(b), e0) + fila('Carreras', a.n, b.n, nn) + fila('Media/carrera', mCar(a), mCar(b), e2);
+    if (cmp.modo === 'dia') rows += fila('Tarjeta', a.tarjeta, b.tarjeta, e0) + fila('Efectivo', efe(a), efe(b), e0);
+    else rows += fila('Media/día', mDia(a), mDia(b), e0) + fila('Días trabajados', a.dias, b.dias, nn);
+    var hoy = new Date(Date.now() - 4 * 3600 * 1000), hk = ks(hoy.getFullYear(), hoy.getMonth() + 1, hoy.getDate()), avisos = [];
+    [cmp.izq, cmp.der].forEach(function (k) {
+      if (avisos.some(function (t) { return t.k === k; })) return;
+      if (cmp.modo === 'mes' && k === hk.slice(0, 7) && hoy.getDate() < dim(hoy.getFullYear(), hoy.getMonth() + 1)) avisos.push({ k: k, t: MESL[+k.slice(5) - 1] + ' ' + k.slice(0, 4) });
+      if (cmp.modo === 'anio' && k === hk.slice(0, 4) && hk.slice(5) < '12-31') avisos.push({ k: k, t: k });
+    });
+    var aviso = avisos.length ? '<div class="note">⚠ ' + avisos.map(function (t) { return t.t; }).join(' y ') + ' todavía no ha terminado: los totales no son comparables, fíjate en las medias.</div>' : '';
+    h += '<div class="card"><table><tr><th></th><th>' + cabCmp(cmp.izq) + '</th><th>' + cabCmp(cmp.der) + '</th><th>Dif.</th></tr>' + rows + '</table></div>' + aviso;
+    return h;
+  }
+
+  // ---------- pantalla ----------
+  function conectar() {
+    return '<div class="card setup"><div class="lab">Conectar con tu hoja</div>' +
+      '<p>Pega aquí el enlace del resumen (el que guardaste en la app Contraseñas). Se queda solo en este móvil.</p>' +
+      '<input id="urlin" type="text" inputmode="url" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" placeholder="https://script.google.com/…">' +
+      '<div class="note err" id="urlerr" style="padding:0 0 8px"></div><button class="btn2" data-a="guardarurl">Guardar enlace</button></div>';
+  }
+  function cuerpo() {
+    if (!url()) return conectar();
+    if (estado === 'cargando' || (estado === 'vacio')) return '<div class="note">Cargando…</div>';
+    if (estado === 'error') return '<div class="note err">No he podido leer el resumen. ¿Tienes conexión?</div><button class="btn2" data-a="reintentar">Reintentar</button><button class="linkbtn" data-a="quitarurl">Cambiar o quitar el enlace</button>';
+    if (!keys.length) return '<div class="note">Todavía no hay carreras en la hoja.</div>';
+    return null;
+  }
+  function cabBtns(conOjo) {
+    if (!url()) return '';
+    var ico = oculto
+      ? '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17.94 17.94A10.94 10.94 0 0 1 12 19C5 19 1 12 1 12a18.5 18.5 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 5c7 0 11 7 11 7a18.5 18.5 0 0 1-2.16 3.19M14.12 14.12a3 3 0 1 1-4.24-4.24"/><line x1="1" y1="1" x2="23" y2="23"/></svg>'
+      : '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-7 11-7 11 7 11 7-4 7-11 7S1 12 1 12z"/><circle cx="12" cy="12" r="3"/></svg>';
+    return '<div class="hb">' + (conOjo ? '<button class="rbtn" data-a="ojo" aria-label="' + (oculto ? 'Mostrar saldo' : 'Ocultar saldo') + '">' + ico + '</button>' : '') + '<button class="rbtn" data-a="refrescar" aria-label="Actualizar">↻</button></div>';
+  }
+  function render() {
+    var r = $('v-res'), c = $('v-cmp');
+    if (vista === 'res') {
+      var b = cuerpo(), h = '<div class="vh"><h1>Resumen</h1>' + cabBtns(true) + '</div>';
+      if (b === null) {
+        h += '<div class="seg3">' + ['dia', 'mes', 'anio'].map(function (m, i) { return '<button data-a="rmodo" data-v="' + m + '"' + (res.modo === m ? ' class="on"' : '') + '>' + ['Día', 'Mes', 'Año'][i] + '</button>'; }).join('') + '</div>';
+        h += res.modo === 'dia' ? vDia() : res.modo === 'mes' ? vMes() : vAnio();
+        h += '<button class="linkbtn" data-a="quitarurl">Cambiar o quitar el enlace</button>';
+      } else h += b;
+      r.innerHTML = h + '<div class="ver">Contabilidad v2</div>';
+    } else if (vista === 'cmp') {
+      var b2 = cuerpo(), h2 = '<div class="vh"><h1>Comparar</h1>' + cabBtns(false) + '</div>';
+      c.innerHTML = h2 + (b2 === null ? vCmp() : b2) + '<div class="ver">Contabilidad v2</div>';
+    }
+  }
+  function ir(v) {
+    vista = v;
+    $('v-res').hidden = v !== 'res'; $('v-cmp').hidden = v !== 'cmp';
+    document.querySelectorAll('.tabbar button').forEach(function (b) { b.classList.toggle('on', b.getAttribute('data-t') === v); });
+    window.scrollTo(0, 0);
+    render(); cargar(false);
+  }
+
+  // ---------- eventos ----------
+  document.querySelector('.tabbar').addEventListener('click', function (e) { var b = e.target.closest('button'); if (b) ir(b.getAttribute('data-t')); });
+  function onClick(e) {
+    var b = e.target.closest('[data-a]'); if (!b) return;
+    var a = b.getAttribute('data-a'), v = b.getAttribute('data-v');
+    if (a === 'rmodo') res.modo = v;
+    else if (a === 'cmodo') { cmp.modo = v; defCmp(); }
+    else if (a === 'dprev') res.dia = addDays(res.dia, -1);
+    else if (a === 'dnext') res.dia = addDays(res.dia, 1);
+    else if (a === 'pickdia') res.dia = b.getAttribute('data-k');
+    else if (a === 'mprev') { res.m--; if (res.m < 1) { res.m = 12; res.y--; } }
+    else if (a === 'mnext') { res.m++; if (res.m > 12) { res.m = 1; res.y++; } }
+    else if (a === 'aprev') res.anio--;
+    else if (a === 'anext') res.anio++;
+    else if (a === 'ojo') oculto = !oculto;
+    else if (a === 'refrescar' || a === 'reintentar') { cargar(true); return; }
+    else if (a === 'quitarurl') { if (confirm('¿Quitar el enlace de este móvil? Tendrás que pegarlo otra vez.')) { try { localStorage.removeItem(URL_KEY); } catch (x) {} datos = null; keys = []; estado = 'vacio'; } else return; }
+    else if (a === 'guardarurl') {
+      var val = ($('urlin').value || '').trim();
+      if (val.indexOf('https://script.google.com/') !== 0 || val.indexOf('/exec') < 0) { $('urlerr').textContent = 'Ese no parece el enlace del resumen. Debe empezar por https://script.google.com/ y acabar en /exec'; return; }
+      try { localStorage.setItem(URL_KEY, val); } catch (x) {}
+      estado = 'vacio'; render(); cargar(true); return;
+    }
+    if (a === 'dprev' || a === 'dnext' || a === 'pickdia') { var o = pk(res.dia); res.y = o.y; res.m = o.m; res.anio = o.y; }
+    render();
+  }
+  $('v-res').addEventListener('click', onClick);
+  $('v-cmp').addEventListener('click', onClick);
+  $('v-res').addEventListener('change', function (e) {
+    var t = e.target; if (!t.getAttribute || t.getAttribute('data-dp') === null || !t.value || !keys.length) return;
+    var k = t.value; if (k < keys[0]) k = keys[0]; if (k > keys[keys.length - 1]) k = keys[keys.length - 1];
+    var o = pk(k); res.dia = k; res.y = o.y; res.m = o.m; res.anio = o.y; render();
+  });
+  $('v-cmp').addEventListener('change', function (e) {
+    var l = e.target.getAttribute && e.target.getAttribute('data-l'); if (!l || !e.target.value) return;
+    cmp[l] = e.target.value; render();
+  });
+  document.addEventListener('visibilitychange', function () { if (document.hidden) { oculto = true; render(); } else { render(); cargar(false); } });
+  var params = new URLSearchParams(location.search);
+  var mq = window.matchMedia ? window.matchMedia('(prefers-color-scheme: light)') : null;
+  function applyTheme() { var t = params.get('tema'); if (!t) t = (mq && mq.matches) ? 'blanco' : 'oscuro'; document.documentElement.setAttribute('data-tema', t); }
+  applyTheme();
+  if (mq && mq.addEventListener) mq.addEventListener('change', applyTheme);
+  if ('serviceWorker' in navigator) { navigator.serviceWorker.register('sw.js').catch(function () {}); }
+  ir('res');
+})();
+</script>
+</body>
+</html>
