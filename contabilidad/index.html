@@ -154,6 +154,10 @@
   .linkbtn { display: block; margin: 8px auto 0; border: 0; background: transparent; color: var(--muted); font: inherit; font-size: 13px; text-decoration: underline; padding: 8px; }
   .tabbar .in { grid-template-columns: 1fr 1fr; }
   #confeti { display: none; }
+  .hb { display: flex; gap: 10px; }
+  .datepick { position: relative; display: inline-block; padding: 8px 16px; border-radius: 999px; background: var(--card); box-shadow: var(--sh-btn); font-weight: 800; font-size: 17px; }
+  .datepick input { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; font-size: 16px; border: 0; background: transparent; -webkit-appearance: none; appearance: none; }
+  .ver { text-align: center; color: var(--muted); font-size: 12px; padding: 10px 0 0; }
 </style>
 </head>
 <body>
@@ -172,6 +176,7 @@
   var MES3 = ['ene', 'feb', 'mar', 'abr', 'may', 'jun', 'jul', 'ago', 'sep', 'oct', 'nov', 'dic'];
   var MESL = ['Enero', 'Febrero', 'Marzo', 'Abril', 'Mayo', 'Junio', 'Julio', 'Agosto', 'Septiembre', 'Octubre', 'Noviembre', 'Diciembre'];
   var $ = function (id) { return document.getElementById(id); };
+  var oculto = true; // el saldo siempre empieza oculto
 
   // ---------- utilidades ----------
   function pad(n) { return n < 10 ? '0' + n : '' + n; }
@@ -189,6 +194,7 @@
     p[0] = p[0].replace(/\B(?=(\d{3})+(?!\d))/g, '.');
     return (neg ? '-' : '') + p.join(',') + ' €';
   }
+  function eurO(x, dec) { return oculto ? '•••• €' : eur(x, dec); } // solo para el recuadro de Bruto
   function num(n) { return String(n).replace(/\B(?=(\d{3})+(?!\d))/g, '.'); }
   function pc(x, dec) { return x.toFixed(dec === undefined ? 1 : dec).replace('.', ',') + ' %'; }
 
@@ -294,8 +300,8 @@
 
   // ---------- bloques de Resumen ----------
   function bloqueTotales(a, titulo, extra) {
-    return '<div class="card"><div class="lab">' + titulo + '</div><div class="big">' + eur(a.bruto) + '</div>' + (extra || '') +
-      '<div class="tri"><div><b>' + eur(a.real) + '</b><span>Real</span></div><div><b>' + eur(prop(a)) + '</b><span>Propinas</span></div><div><b>' + num(a.n) + '</b><span>Carreras</span></div></div></div>';
+    return '<div class="card"><div class="lab">' + titulo + '</div><div class="big">' + eurO(a.bruto) + '</div>' + (extra || '') +
+      '<div class="tri"><div><b>' + eurO(a.real) + '</b><span>Real</span></div><div><b>' + eurO(prop(a)) + '</b><span>Propinas</span></div><div><b>' + num(a.n) + '</b><span>Carreras</span></div></div></div>';
   }
   function bloqueTarjeta(a) {
     if (a.bruto <= 0) return '';
@@ -309,7 +315,7 @@
   function vDia() {
     var a = aggDia(res.dia), pm = pk(res.dia), mes = aggMes(pm.y, pm.m), h = '';
     var ant = keys[0], ult = keys[keys.length - 1];
-    h += '<div class="nav"><button data-a="dprev"' + (res.dia <= ant ? ' disabled' : '') + '>‹</button><span>' + labDia(res.dia) + '</span><button data-a="dnext"' + (res.dia >= ult ? ' disabled' : '') + '>›</button></div>';
+    h += '<div class="nav"><button data-a="dprev"' + (res.dia <= ant ? ' disabled' : '') + '>‹</button><label class="datepick">' + labDia(res.dia) + ' ▾<input type="date" data-dp="1" value="' + res.dia + '" min="' + ant + '" max="' + ult + '" aria-label="Elegir día"></label><button data-a="dnext"' + (res.dia >= ult ? ' disabled' : '') + '>›</button></div>';
     if (a.n === 0) return h + '<div class="card note">Sin carreras este día.</div>' + ultimos();
     h += bloqueTotales(a, 'Bruto') + bloqueTarjeta(a);
     var dif = mDia(mes) ? (a.bruto - mDia(mes)) / mDia(mes) * 100 : null;
@@ -348,7 +354,7 @@
       var parcial = pk(ult).y === y && ult.slice(5) < '12-31', pr = aggAnio(y - 1, parcial ? ult.slice(5) : null);
       if (pr.bruto > 0) {
         var p = (a.bruto - pr.bruto) / pr.bruto * 100;
-        extra = '<div class="vs ' + (p >= 0 ? 'up' : 'dn') + '">' + (p >= 0 ? '▲ +' : '▼ −') + pc(Math.abs(p)) + ' frente a ' + (y - 1) + (parcial ? ' hasta el mismo día' : '') + ' (' + eur(pr.bruto) + ')</div>';
+        extra = '<div class="vs ' + (p >= 0 ? 'up' : 'dn') + '">' + (p >= 0 ? '▲ +' : '▼ −') + pc(Math.abs(p)) + ' frente a ' + (y - 1) + (parcial ? ' hasta el mismo día' : '') + ' (' + eurO(pr.bruto) + ')</div>';
       }
     }
     if (a.n === 0) return h + '<div class="card note">Sin carreras este año.</div>';
@@ -425,19 +431,26 @@
     if (!keys.length) return '<div class="note">Todavía no hay carreras en la hoja.</div>';
     return null;
   }
+  function cabBtns(conOjo) {
+    if (!url()) return '';
+    var ico = oculto
+      ? '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17.94 17.94A10.94 10.94 0 0 1 12 19C5 19 1 12 1 12a18.5 18.5 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 5c7 0 11 7 11 7a18.5 18.5 0 0 1-2.16 3.19M14.12 14.12a3 3 0 1 1-4.24-4.24"/><line x1="1" y1="1" x2="23" y2="23"/></svg>'
+      : '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-7 11-7 11 7 11 7-4 7-11 7S1 12 1 12z"/><circle cx="12" cy="12" r="3"/></svg>';
+    return '<div class="hb">' + (conOjo ? '<button class="rbtn" data-a="ojo" aria-label="' + (oculto ? 'Mostrar saldo' : 'Ocultar saldo') + '">' + ico + '</button>' : '') + '<button class="rbtn" data-a="refrescar" aria-label="Actualizar">↻</button></div>';
+  }
   function render() {
     var r = $('v-res'), c = $('v-cmp');
     if (vista === 'res') {
-      var b = cuerpo(), h = '<div class="vh"><h1>Resumen</h1>' + (url() ? '<button class="rbtn" data-a="refrescar" aria-label="Actualizar">↻</button>' : '') + '</div>';
+      var b = cuerpo(), h = '<div class="vh"><h1>Resumen</h1>' + cabBtns(true) + '</div>';
       if (b === null) {
         h += '<div class="seg3">' + ['dia', 'mes', 'anio'].map(function (m, i) { return '<button data-a="rmodo" data-v="' + m + '"' + (res.modo === m ? ' class="on"' : '') + '>' + ['Día', 'Mes', 'Año'][i] + '</button>'; }).join('') + '</div>';
         h += res.modo === 'dia' ? vDia() : res.modo === 'mes' ? vMes() : vAnio();
         h += '<button class="linkbtn" data-a="quitarurl">Cambiar o quitar el enlace</button>';
       } else h += b;
-      r.innerHTML = h;
+      r.innerHTML = h + '<div class="ver">Contabilidad v2</div>';
     } else if (vista === 'cmp') {
-      var b2 = cuerpo(), h2 = '<div class="vh"><h1>Comparar</h1>' + (url() ? '<button class="rbtn" data-a="refrescar" aria-label="Actualizar">↻</button>' : '') + '</div>';
-      c.innerHTML = h2 + (b2 === null ? vCmp() : b2);
+      var b2 = cuerpo(), h2 = '<div class="vh"><h1>Comparar</h1>' + cabBtns(false) + '</div>';
+      c.innerHTML = h2 + (b2 === null ? vCmp() : b2) + '<div class="ver">Contabilidad v2</div>';
     }
   }
   function ir(v) {
@@ -462,6 +475,7 @@
     else if (a === 'mnext') { res.m++; if (res.m > 12) { res.m = 1; res.y++; } }
     else if (a === 'aprev') res.anio--;
     else if (a === 'anext') res.anio++;
+    else if (a === 'ojo') oculto = !oculto;
     else if (a === 'refrescar' || a === 'reintentar') { cargar(true); return; }
     else if (a === 'quitarurl') { if (confirm('¿Quitar el enlace de este móvil? Tendrás que pegarlo otra vez.')) { try { localStorage.removeItem(URL_KEY); } catch (x) {} datos = null; keys = []; estado = 'vacio'; } else return; }
     else if (a === 'guardarurl') {
@@ -475,11 +489,16 @@
   }
   $('v-res').addEventListener('click', onClick);
   $('v-cmp').addEventListener('click', onClick);
+  $('v-res').addEventListener('change', function (e) {
+    var t = e.target; if (!t.getAttribute || t.getAttribute('data-dp') === null || !t.value || !keys.length) return;
+    var k = t.value; if (k < keys[0]) k = keys[0]; if (k > keys[keys.length - 1]) k = keys[keys.length - 1];
+    var o = pk(k); res.dia = k; res.y = o.y; res.m = o.m; res.anio = o.y; render();
+  });
   $('v-cmp').addEventListener('change', function (e) {
     var l = e.target.getAttribute && e.target.getAttribute('data-l'); if (!l || !e.target.value) return;
     cmp[l] = e.target.value; render();
   });
-  document.addEventListener('visibilitychange', function () { if (!document.hidden) cargar(false); });
+  document.addEventListener('visibilitychange', function () { if (document.hidden) { oculto = true; render(); } else { render(); cargar(false); } });
   var params = new URLSearchParams(location.search);
   var mq = window.matchMedia ? window.matchMedia('(prefers-color-scheme: light)') : null;
   function applyTheme() { var t = params.get('tema'); if (!t) t = (mq && mq.matches) ? 'blanco' : 'oscuro'; document.documentElement.setAttribute('data-tema', t); }
